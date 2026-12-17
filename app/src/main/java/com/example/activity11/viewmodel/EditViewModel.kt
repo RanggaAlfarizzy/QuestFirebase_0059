@@ -1,0 +1,44 @@
+package com.example.activity11.viewmodel
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.activity11.modeldata.DetailSiswa
+import com.example.activity11.modeldata.UIStateSiswa
+import com.example.activity11.modeldata.toDataSiswa
+import com.example.activity11.modeldata.toUiStateSiswa
+import com.example.activity11.repositori.RepositorySiswa
+import com.example.activity11.view.route.DestinasiEdit
+import kotlinx.coroutines.launch
+
+class EditViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repositorySiswa: RepositorySiswa
+) : ViewModel() {
+    var uiStateSiswa by mutableStateOf(UIStateSiswa())
+        private set
+
+    private val siswaId: Long = checkNotNull(savedStateHandle[DestinasiEdit.itemIdArg])
+
+    init {
+        viewModelScope.launch {
+            uiStateSiswa = repositorySiswa.getSatuSiswa(siswaId)?.toUiStateSiswa(true) ?: UIStateSiswa()
+        }
+    }
+
+    fun updateUiState(detailSiswa: DetailSiswa) {
+        uiStateSiswa = UIStateSiswa(
+            detailSiswa = detailSiswa,
+            isEntryValid = detailSiswa.nama.isNotBlank() && detailSiswa.alamat.isNotBlank() && detailSiswa.telpon.isNotBlank()
+        )
+    }
+
+    suspend fun updateSiswa() {
+        if (uiStateSiswa.isEntryValid) {
+            repositorySiswa.editSatuSiswa(siswaId, uiStateSiswa.detailSiswa.toDataSiswa())
+        }
+    }
+}
