@@ -11,13 +11,22 @@ import com.example.activity11.repositori.RepositorySiswa
 import com.example.activity11.view.route.DestinasiDetail
 import kotlinx.coroutines.launch
 
+sealed interface StatusUIDetail {
+    data class Success(val satusiswa: Siswa?) : StatusUIDetail
+    object Error : StatusUIDetail
+    object Loading : StatusUIDetail
+}
+
 class DetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
-    private val siswaId: Long = checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
 
-    var uiState by mutableStateOf(Siswa())
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
+
+    var statusUIDetail: StatusUIDetail by mutableStateOf(StatusUIDetail.Loading)
         private set
 
     init {
@@ -26,7 +35,14 @@ class DetailViewModel(
 
     fun getSatuSiswa() {
         viewModelScope.launch {
-            uiState = repositorySiswa.getSatuSiswa(siswaId) ?: Siswa()
+            statusUIDetail = StatusUIDetail.Loading
+            statusUIDetail = try {
+                StatusUIDetail.Success(satusiswa = repositorySiswa.getSatuSiswa(idSiswa))
+            } catch (e: IOException) {
+                StatusUIDetail.Error
+            } catch (e: Exception) {
+                StatusUIDetail.Error
+            }
         }
     }
 
