@@ -27,15 +27,14 @@ fun EditSiswaScreen(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SiswaTopAppBar(
                 title = stringResource(DestinasiEdit.titleRes),
                 canNavigateBack = true,
-                navigateUp = onNavigateUp,
-                scrollBehavior = scrollBehavior
+                navigateUp = onNavigateUp
             )
-        }
+        },
+        modifier = modifier
     ) { innerPadding ->
         EntrySiswaBody(
             uiStateSiswa = viewModel.uiStateSiswa,
