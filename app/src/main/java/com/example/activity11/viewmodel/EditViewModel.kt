@@ -11,7 +11,7 @@ import com.example.activity11.modeldata.UIStateSiswa
 import com.example.activity11.modeldata.toDataSiswa
 import com.example.activity11.modeldata.toUiStateSiswa
 import com.example.activity11.repositori.RepositorySiswa
-import com.example.activity11.view.route.DestinasiEdit
+import com.example.activity11.view.route.DestinasiDetail
 import kotlinx.coroutines.launch
 
 class EditViewModel(
@@ -42,9 +42,14 @@ class EditViewModel(
         }
     }
 
-    suspend fun updateSiswa() {
-        if (uiStateSiswa.isEntryValid) {
-            repositorySiswa.editSatuSiswa(siswaId, uiStateSiswa.detailSiswa.toDataSiswa())
+    suspend fun editSatuSiswa() {
+        if (validasiInput(uiStateSiswa.detailSiswa)) {
+            try {
+                repositorySiswa.editSatuSiswa(idSiswa, uiStateSiswa.detailSiswa.toDataSiswa())
+                println("Update Sukses: $idSiswa")
+            } catch (e: Exception) {
+                println("Update Error: ${e.message}")
+            }
         }
     }
 }
