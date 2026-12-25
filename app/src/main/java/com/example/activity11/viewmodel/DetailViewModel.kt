@@ -10,6 +10,7 @@ import com.example.activity11.modeldata.Siswa
 import com.example.activity11.repositori.RepositorySiswa
 import com.example.activity11.view.route.DestinasiDetail
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 sealed interface StatusUIDetail {
     data class Success(val satusiswa: Siswa?) : StatusUIDetail
@@ -46,7 +47,12 @@ class DetailViewModel(
         }
     }
 
-    suspend fun deleteSiswa() {
-        repositorySiswa.hapusSatuSiswa(siswaId)
+    suspend fun hapusSatuSiswa() {
+        try {
+            repositorySiswa.hapusSatuSiswa(idSiswa)
+            println("Sukses Hapus Data: $idSiswa")
+        } catch (e: Exception) {
+            println("Gagal Hapus Data: ${e.message}")
+        }
     }
 }
